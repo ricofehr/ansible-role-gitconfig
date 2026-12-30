@@ -17,7 +17,7 @@
 
 ## 4. Live check
 
-- [ ] 4.1 On the PR: `Ansible Lint` runs on a `yakir-ansible-role-gitconfig` runner pod and passes while Galaxy is down (the log shows the fallback path)
+- [x] 4.1 On the PR: `Ansible Lint` runs on a `yakir-ansible-role-gitconfig` runner pod and passes while Galaxy is down (the log shows the fallback path) Done: on PR #1, both runs passed on `yakir-ansible-role-gitconfig` runner pods (e.g. `yakir-ansible-role-gitconfig-runner-mxfbj`); the log shows the GitHub fallback and profile `production` passing.
 
 ## 5. Follow-ups asked during review
 
