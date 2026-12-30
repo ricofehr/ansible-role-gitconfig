@@ -2,6 +2,9 @@
 
 profile: production
 
+exclude_paths:
+  - collections
+
 kinds:
   - tasks: "**/tasks/**"
   - vars: "**/{defaults,vars}/**"
