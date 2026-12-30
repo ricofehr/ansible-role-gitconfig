@@ -18,3 +18,8 @@
 ## 4. Live check
 
 - [ ] 4.1 On the PR: `Ansible Lint` runs on a `yakir-ansible-role-gitconfig` runner pod and passes while Galaxy is down (the log shows the fallback path)
+
+## 5. Follow-ups asked during review
+
+- [x] 5.1 Check on every run that each fallback commit is the commit its release tag points to (`git ls-remote`, annotated tags peeled); a mistyped commit fails at once. Verified locally: the real table passes, a commit with one changed character fails naming both commits
+- [x] 5.2 Add `.github/dependabot.yml` (weekly, minor/patch grouped per ecosystem) for every manifest Dependabot supports; list the uncovered pins in its header. Validated with `check-jsonschema --builtin-schema vendor.dependabot`
