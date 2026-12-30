@@ -1,21 +1,50 @@
 ---
 
+# The Ansible lint. The collections come from Galaxy, or from GitHub when
+# Galaxy fails (.github/scripts/install-collections.sh), so a Galaxy outage
+# does not turn this check red.
 name: ansible-lint
 on:
   - push
   - pull_request
 
+permissions:
+  contents: read
+
 jobs:
   build:
-    name: Ansible Lint
-    runs-on: ubuntu-latest
-
+    name: Ansible Lint # The status check's name: keep it
+    # The cluster's ARC runners: GitHub's stock runner image, with no python3.
+    runs-on: yakir
+    timeout-minutes: 20
     steps:
-      - uses: actions/checkout@v3
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install python3
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+
+      - name: Install ansible-core and ansible-lint
+        run: pip install -r requirements.txt
+
+      - name: Install the pinned collections
+        run: .github/scripts/install-collections.sh
+
+      # The lint passes at profile production even when a module does not
+      # resolve: prove the role's module comes from collections/ (ansible.cfg).
+      # ansible-doc exits 0 on an unknown module: check the file it resolves to.
+      - name: Check the role's module resolves from collections/
+        run: |
+          ansible-doc --json -t module community.general.git_config | python3 -c '
+          import json, os, sys
+          doc = json.load(sys.stdin)["community.general.git_config"]["doc"]
+          sys.exit(not doc["filename"].startswith(os.path.abspath("collections") + os.sep))
+          '
 
       - name: Run ansible-lint
-        uses: ansible/ansible-lint-action@v6.16.0
+        run: ansible-lint --offline
 
 ...
